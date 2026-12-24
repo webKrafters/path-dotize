@@ -1,6 +1,26 @@
 # Path Dotize
+<p align="center">
+	<a href="https://typescriptlang.org">
+		<img alt="TypeScript" src="https://badgen.net/badge/icon/typescript?icon=typescript&label">
+	</a>
+	<a href="https://github.com/webKrafters/path-dotize/actions">
+		<img alt="GitHub Workflow Status" src="https://img.shields.io/github/actions/workflow/status/webKrafters/path-dotize/test.yml">
+	</a>
+	<a href="https://coveralls.io/github/webKrafters/path-dotize">
+		<img alt="coverage" src="https://img.shields.io/coveralls/github/webKrafters/path-dotize">
+	</a>
+	<img alt="NPM" src="https://img.shields.io/npm/l/@webkrafters/path-dotize">
+	<img alt="Maintenance" src="https://img.shields.io/maintenance/yes/2032">
+    <img src="https://shields.io" alt="minzipped size" />
+	<a href="https://www.npmjs.com/package/@webKrafters/path-dotize">
+		<img alt="Downloads" src="https://img.shields.io/npm/dt/@webkrafters/path-dotize.svg">
+	</a>
+	<img alt="GitHub package.json version" src="https://img.shields.io/github/package-json/v/webKrafters/path-dotize">
+</p>
 
-Converts object path strings, integers, or token arrays into a single canonical dot-separated path string—or into a structured `{ value, tokens }` pair with full support for quoted keys, non-integer bracket keys, and `Symbol` segments.
+Converts object path strings, integers, or token arrays into a single canonical dot-separated path string—or into a structured\
+`    `**`{ value, tokens }`**\
+pair with full support for quoted keys, non-integer bracket keys, and `Symbol` segments.
 
 **Install:**\
 `npm i -S @webkrafters/path-dotize`\
@@ -8,7 +28,7 @@ Converts object path strings, integers, or token arrays into a single canonical 
 
 ---
 
-### Basic Usage (`dotize`)
+## Basic Usage (`dotize`)
 
 ```ts
 import dotize from '@webkrafters/path-dotize';
@@ -46,11 +66,11 @@ dotize([
 
 ## Quoted Keys, Non-Integer Brackets & Whitespaces
 
-• `Quoted dot segments` ("..." or '...') preserve inner dots, brackets, and spaces as a single key.
+• **Quoted dot segments** ("..." or '...') preserve inner dots, brackets, and spaces as a single key.
 
-• `Non-integer bracket segments` ([user-id], ["p.q"]) stay bracketed in canonical dot notation, while integer indices ([33], [-1], ["99"]) normalize to plain dot segments.
+• **Non-integer bracket segments** ([user-id], ["p.q"]) stay bracketed in canonical dot notation, while integer indices ([33], [-1], ["99"]) normalize to plain dot segments.
 
-• `Surrounding whitespaces` are allowed string path argument for client's DX. Whitespace outside quotes is trimmed automatically for cleaner readability.
+• **Surrounding whitespaces** are allowed string path argument for client's DX. Whitespace outside quotes is trimmed automatically for cleaner readability.
 
 ```ts
 dotize( 'a . b [ user-id ] [ 33 ] [ -1 ] . c' );
@@ -71,7 +91,7 @@ dotize( [ 'a', 'b[0]', 2, 'c' ] );
 
 ## Symbol Keys (`Symbol(...)` & `SymbolFor(...)`)
 
-Both registered global symbols ```SymbolFor(key)``` and local symbols ```Symbol(description)``` are supported in dot notation, bracket notation, or as live symbol instances in token arrays:
+Both registered global symbols **`SymbolFor(key)`** and local symbols **`Symbol(description)`** are supported in dot notation, bracket notation, or as live symbol instances in token arrays:
 
 ```ts
 dotize( 'user[SymbolFor(app.id)].profile.Symbol(meta)' );
@@ -84,9 +104,9 @@ dotize([ 'user', GLOBAL_ID, 'profile', LOCAL_META ]);
 // => 'user.SymbolFor(app.id).profile.Symbol(meta)'
 ```
 
-## Tokenized Output (dotizeWithTokens)
+## Tokenized Output (`dotizeWithTokens`)
 
-Use dotizeWithTokens(path, options?) to retrieve both the canonical value string and the resolved tokens array in a single pass. value and tokens are two-way lossless (dotize(tokens) === value):
+Use **`dotizeWithTokens(path, options?)`** to retrieve both the canonical value string and the resolved tokens array in a single pass. value and tokens are two-way lossless ***(dotize(tokens) === value)***:
 
 ```ts
 import { dotizeWithTokens } from '@webkrafters/path-dotize';
@@ -106,7 +126,7 @@ dotizeWithTokens( 'user[SymbolFor(app.id)].items[2]' );
 
 ## Numeric Tokens Option (`{ numericTokens: true }`)
 
-Pass { numericTokens: true } to emit integer segments as number primitives instead of strings in tokens:
+Pass **`{ numericTokens: true }`** to emit integer segments as number primitives instead of strings in tokens:
 
 ```ts
 dotizeWithTokens( 'a.0.b[7][-1]."42"["99"].c', { numericTokens: true } );
@@ -118,9 +138,9 @@ dotizeWithTokens( 'a.0.b[7][-1]."42"["99"].c', { numericTokens: true } );
 
 ## Validation Errors
 
-• ```TypeError:``` Thrown when path is not a string, boxed String, safe integer, or array of valid path tokens (string | String | number | symbol).
+• **`TypeError`:** Thrown when path is not a string, boxed String, safe integer, or array of valid path tokens (string | String | number | symbol).
 
-• ```SyntaxError:``` Thrown on malformed path syntax, including leading dots (.a), trailing dots (a.), consecutive dots (a..b), empty array tokens (['a', '', 'b']), or unclosed quotes, brackets, or Symbol( expressions.
+• **`SyntaxError`:** Thrown on malformed path syntax, including leading dots (.a), trailing dots (a.), consecutive dots (a..b), empty array tokens (['a', '', 'b']), or unclosed quotes, brackets, or Symbol( expressions.
 
 # License
 MIT
