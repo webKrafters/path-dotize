@@ -11,7 +11,7 @@ permissions:
 jobs:
   update-size-badge:
     uses: webkrafters/.github/.github/workflows/reusable-size-badge.yml@master
-    with:
+    # with:
       # branch: main
-      badge-style: flat-square
+      # badge-style: flat-square
 
