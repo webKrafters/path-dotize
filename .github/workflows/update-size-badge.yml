@@ -3,6 +3,7 @@ name: Update Bundle Size Badge
 on:
   release:
     types: [published]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -34,22 +35,27 @@ jobs:
             const zlib = require("zlib");
             const { execSync } = require("child_process");
 
-            // 1. Bundle & minify entry file in memory using esbuild
-            // Add --packages=external if you want to exclude dependencies/peerDependencies
-            const minified = execSync("npx --yes esbuild ./dist/index.js --bundle --minify --format=esm --platform=neutral");
+            // 1. Resolve entry point dynamically from package.json
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            const entry = pkg.module || pkg.main || "./dist/index.js";
+
+            // 2. Bundle & minify own code in memory (--packages=external ignores node_modules)
+            const minified = execSync(
+              `npx --yes esbuild "${entry}" --bundle --minify --format=esm --platform=neutral --packages=external`
+            );
             const gzippedBytes = zlib.gzipSync(minified).length;
 
-            // 2. Format size cleanly (B or kB)
+            // 3. Format size cleanly (B or kB)
             const formattedSize = gzippedBytes < 1024
               ? `${gzippedBytes} B`
               : `${(gzippedBytes / 1024).toFixed(2)} kB`;
 
-            // 3. Encode for Shields.io static badge URL
+            // 4. Encode for Shields.io static badge URL
             const encodedSize = encodeURIComponent(formattedSize).replace(/-/g, "--");
             const badgeUrl = `https://shields.io{encodedSize}-brightgreen`;
             const badgeHtml = `<img src="${badgeUrl}" alt="minzipped size" />`;
 
-            // 4. Replace content between markers in README.md
+            // 5. Replace content between markers in README.md
             let readme = fs.readFileSync("README.md", "utf8");
             const regex = /<!-- BUNDLE_SIZE_BADGE_START -->[\s\S]*?<!-- BUNDLE_SIZE_BADGE_END -->/;
             const replacement = `<!-- BUNDLE_SIZE_BADGE_START -->\n${badgeHtml}\n<!-- BUNDLE_SIZE_BADGE_END -->`;
@@ -59,13 +65,12 @@ jobs:
             }
 
             fs.writeFileSync("README.md", readme.replace(regex, replacement));
-            console.log(`Updated badge to: ${formattedSize}`);
+            console.log(`Updated ${pkg.name} badge to: ${formattedSize}`);
           '
-          
+
       - name: Commit updated badge
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@github.com"
           git add README.md
           git diff --quiet && git diff --staged --quiet || (git commit -m "docs: update bundle size badge [skip ci]" && git push)
-          
