@@ -7,7 +7,6 @@
   "contributors": [
     "steveswork <stephen.isienyi@gmail.com> (https://github.com/steveswork)"
   ],
-  "dependencies": {},
   "description": "Path Dotize - Converts object path tokens or string into a single dot separated object path string.",
   "devDependencies": {
     "@babel/cli": "^7.17.0",
