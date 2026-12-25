@@ -11,7 +11,10 @@
 	</a>
 	<img alt="NPM" src="https://img.shields.io/npm/l/@webkrafters/path-dotize">
 	<img alt="Maintenance" src="https://img.shields.io/maintenance/yes/2032">
-    <img src="https://shields.io" alt="minzipped size" />
+	<!-- Please do not alter next 3 lines -->
+	<!-- BUNDLE_SIZE_BADGE_START -->
+	<img src="https://shields.io" alt="minzipped size" />
+	<!-- BUNDLE_SIZE_BADGE_END -->
 	<a href="https://www.npmjs.com/package/@webKrafters/path-dotize">
 		<img alt="Downloads" src="https://img.shields.io/npm/dt/@webkrafters/path-dotize.svg">
 	</a>
@@ -124,7 +127,7 @@ dotizeWithTokens( 'user[SymbolFor(app.id)].items[2]' );
 // }
 ```
 
-## Numeric Tokens Option (`dotizeWithTokens(..., { numericTokens: true })`)
+## Numeric Tokens Option (`dotizeWithTokens(...,{numericTokens: true})`)
 
 Pass **`{ numericTokens: true }`** to emit integer segments as number primitives instead of strings in tokens:
 
