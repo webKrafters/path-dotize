@@ -124,7 +124,7 @@ dotizeWithTokens( 'user[SymbolFor(app.id)].items[2]' );
 // }
 ```
 
-## Numeric Tokens Option (`dotizeWithTokens(..., { numericTokens: true })`)
+## Numeric Tokens Option (`dotizeWithTokens(...,{numericTokens: true})`)
 
 Pass **`{ numericTokens: true }`** to emit integer segments as number primitives instead of strings in tokens:
 
