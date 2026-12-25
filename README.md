@@ -11,7 +11,7 @@
 	</a>
 	<img alt="NPM" src="https://img.shields.io/npm/l/@webkrafters/path-dotize">
 	<img alt="Maintenance" src="https://img.shields.io/maintenance/yes/2032">
-	<!-- Please do not alter next 3 lines -->
+	<!-- Pls do not alter next 3 lines -->
 	<!-- BUNDLE_SIZE_BADGE_START -->
 	<img src="https://shields.io" alt="minzipped size" />
 	<!-- BUNDLE_SIZE_BADGE_END -->
