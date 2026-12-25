@@ -1,0 +1,17 @@
+name: Bundle Size Badge
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-size-badge:
+    uses: webkrafters/.github/.github/workflows/reusable-size-badge.yml@master
+    secrets:
+      BADGE_APP_PRIVATE_KEY: ${{ secrets.BADGE_APP_PRIVATE_KEY }}
+    # with:
+      # branch: main
+      # badge-style: flat-square
+
