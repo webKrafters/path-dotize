@@ -28,7 +28,7 @@ pair with full support for quoted keys, non-integer bracket keys, and `Symbol` s
 
 ---
 
-## Basic Usage (`dotize`)
+## Basic Usage (`dotize(...)`)
 
 ```ts
 import dotize from '@webkrafters/path-dotize';
@@ -104,7 +104,7 @@ dotize([ 'user', GLOBAL_ID, 'profile', LOCAL_META ]);
 // => 'user.SymbolFor(app.id).profile.Symbol(meta)'
 ```
 
-## Tokenized Output (`dotizeWithTokens`)
+## Tokenized Output (`dotizeWithTokens(...)`)
 
 Use **`dotizeWithTokens(path, options?)`** to retrieve both the canonical value string and the resolved tokens array in a single pass. value and tokens are two-way lossless ***(dotize(tokens) === value)***:
 
@@ -124,7 +124,7 @@ dotizeWithTokens( 'user[SymbolFor(app.id)].items[2]' );
 // }
 ```
 
-## Numeric Tokens Option (`{ numericTokens: true }`)
+## Numeric Tokens Option (`dotizeWithTokens(..., { numericTokens: true })`)
 
 Pass **`{ numericTokens: true }`** to emit integer segments as number primitives instead of strings in tokens:
 
