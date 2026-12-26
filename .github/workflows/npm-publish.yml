@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  id-token: write
 
 jobs:
   release:
@@ -14,5 +15,4 @@ jobs:
     with:
       is-prerelease: ${{ github.event.release.prerelease == true }}
     secrets:
-      NPM_TOKEN: ${{ secrets.NPM_GITHUB_RELEASE_CLI_0 }}
       BADGE_APP_PRIVATE_KEY: ${{ secrets.BADGE_APP_PRIVATE_KEY }}
