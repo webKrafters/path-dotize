@@ -11,10 +11,7 @@
 	</a>
 	<img alt="NPM" src="https://img.shields.io/npm/l/@webkrafters/path-dotize">
 	<img alt="Maintenance" src="https://img.shields.io/maintenance/yes/2032">
-	<!-- |template| -->
-	<!-- BUNDLE_SIZE_BADGE_START -->
-<img src="https://shields.io{encodedSize}-brightgreen" alt="minzipped size" />
-<!-- BUNDLE_SIZE_BADGE_END -->
+	<img alt="minzipped size" data-src="https://shields.io/{wk-badge-encode-size}-brightgreen">
 	<a href="https://www.npmjs.com/package/@webKrafters/path-dotize">
 		<img alt="Downloads" src="https://img.shields.io/npm/dt/@webkrafters/path-dotize.svg">
 	</a>
