@@ -16,10 +16,13 @@ jobs:
       is-prerelease: ${{ github.event.release.prerelease == true }}
     secrets:
       BADGE_APP_PRIVATE_KEY: ${{ secrets.BADGE_APP_PRIVATE_KEY }}
-
+      
   publish:
     needs: prepare-and-badge
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - name: Checkout updated master
         uses: actions/checkout@v4
