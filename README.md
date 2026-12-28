@@ -18,7 +18,7 @@
 	<a href="https://www.npmjs.com/package/@webKrafters/path-dotize">
 		<img alt="Downloads" src="https://img.shields.io/npm/dt/@webkrafters/path-dotize.svg">
 	</a>
-	<img alt="GitHub package.json version" src="https://img.shields.io/github/package-json/v/webKrafters/path-dotize">
+	<img alt="GitHub package.json version" src="https://img.shields.io/github/package-json/v/webKrafters/path-dotize?color=blue">
 </p>
 
 Converts object path strings, integers, or token arrays into a single canonical dot-separated path string—or into a structured\
@@ -137,6 +137,30 @@ dotizeWithTokens( 'a.0.b[7][-1]."42"["99"].c', { numericTokens: true } );
 //   value: 'a.0.b.7.-1.42.99.c',
 //   tokens: [ 'a', 0, 'b', 7, -1, 42, 99, 'c' ]
 // }
+```
+
+**Caveat:** The **`numericTokens`** option does not apply to -0 and unsafe integers. These are treated as invalid integer keys.
+
+```ts
+const value = 'a.9007199254740993.b';
+dotizeWithTokens( value, { numericTokens: true } );
+// => {
+// 	tokens: [ 'a', '9007199254740993', 'b' ],
+//	value
+// };
+dotize([ 'a', '9007199254740993', 'b' ]);
+// => value;
+```
+
+```ts
+const pPath = 'a[-0].b';
+dotizeWithTokens( pPath, { numericTokens: true } );
+// => {
+// 	tokens: [ 'a', '[-0]', 'b' ],
+// 	value: 'a.[-0].b'
+// };
+dotize([ 'a', '[-0]', 'b' ]);
+// => 'a.[-0].b'
 ```
 
 ## Validation Errors

@@ -364,22 +364,38 @@ test( 'allows quoted leading/trailing dot tokens in array inputs while rejecting
 	expect( () => dotizeWithTokens( [ 'a', '.b', 'c' ] ) ).toThrow( SyntaxError );
 } );
 
-test( 'preserves lossless two-way round-trip between value and tokens', () => {
-	const cases = [
-		'a.b.c',
-		"a.b.'x.y'.c",
-		'a.b."x.y".c',
-		'a.b[user-id][33][-1].c',
-		'a.b.["p.q"].c',
-		'[foo][33].j[bar][33]',
-		'a.SymbolFor(app.id).b',
-		'".a".b'
-	];
+describe( 'two-way round-trip value:tokens lossless preservation', () => {
+	test( 'is routinely ensured', () => {
+		const cases = [
+			'a.b.c',
+			"a.b.'x.y'.c",
+			'a.b."x.y".c',
+			'a.b[user-id][33][-1].c',
+			'a.b.["p.q"].c',
+			'[foo][33].j[bar][33]',
+			'a.SymbolFor(app.id).b',
+			'".a".b'
+		];
+		for ( const path of cases ) {
+			const { value, tokens } = dotizeWithTokens( path );
+			expect( dotize( tokens ) ).toBe( value );
+			expect( dotizeWithTokens( value ) ).toStrictEqual( { value, tokens } );
+		}
+	} );
+	test( 'treats -0 and unsafe integers as non-integers for this purpose', () => {
+		const unsafe = dotizeWithTokens( 'a.9007199254740993.b', { numericTokens: true } );
+		expect( unsafe ).toStrictEqual( {
+			value: 'a.9007199254740993.b',
+			tokens: [ 'a', '9007199254740993', 'b' ]
+		} );
+		expect( dotize( unsafe.tokens ) ).toBe( unsafe.value );
 
-	for ( const path of cases ) {
-		const { value, tokens } = dotizeWithTokens( path );
-		expect( dotize( tokens ) ).toBe( value );
-		expect( dotizeWithTokens( value ) ).toStrictEqual( { value, tokens } );
-	}
+		const negZero = dotizeWithTokens( 'a[-0].b', { numericTokens: true } );
+		expect( negZero ).toStrictEqual( {
+			value: 'a.[-0].b',
+			tokens: [ 'a', '[-0]', 'b' ]
+		} );
+		expect( dotize( negZero.tokens ) ).toBe( negZero.value );
+	} );
 } );
 
