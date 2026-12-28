@@ -11,7 +11,7 @@
 	</a>
 	<img alt="NPM" src="https://img.shields.io/npm/l/@webkrafters/path-dotize">
 	<img alt="Maintenance" src="https://img.shields.io/maintenance/yes/2032">
-	<img src="https://img.shields.io/badge/minzipped size-1.93%20kB-blue"
+	<img src="https://img.shields.io/badge/minzipped size-1.95%20kB-blue"
 		alt="minzipped size"
 		data-src="https://img.shields.io/badge/minzipped size-{wk-badge-encode-size}-blue"
 	>
