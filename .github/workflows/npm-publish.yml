@@ -10,9 +10,52 @@ permissions:
   id-token: write
 
 jobs:
-  release:
-    uses: webkrafters/.github/.github/workflows/reusable-release.yml@master
+  prepare-and-badge:
+    uses: webkrafters/.github/.github/workflows/reusable-prerelease.yml@master
     with:
       is-prerelease: ${{ github.event.release.prerelease == true }}
     secrets:
       BADGE_APP_PRIVATE_KEY: ${{ secrets.BADGE_APP_PRIVATE_KEY }}
+
+  publish:
+    needs: prepare-and-badge
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout updated master
+        uses: actions/checkout@v4
+        with:
+          ref: master
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - run: npm ci
+      - run: npm run build
+
+      - name: Publish to npm via OIDC Trusted Publishing
+        env:
+          IS_PRERELEASE: ${{ github.event.release.prerelease == true }}
+          NPM_CONFIG_PROVENANCE: 'true'
+        run: |
+          TAG=$(node -e '
+            const fs = require("fs");
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            const match = pkg.version.match(/^[0-9]+\.[0-9]+\.[0-9]+-([0-9A-Za-z-]+)/);
+            if (match) {
+              const label = match[1].replace(/[0-9]+$/, "") || "rc";
+              process.stdout.write(label);
+            } else if (process.env.IS_PRERELEASE === "true") {
+              process.stdout.write("rc");
+            }
+          ')
+
+          if [ -n "$TAG" ]; then
+            echo "Publishing prerelease with --tag $TAG"
+            npm publish --tag "$TAG" --access public --provenance
+          else
+            echo "Publishing standard release (latest)"
+            npm publish --access public --provenance
+          fi
