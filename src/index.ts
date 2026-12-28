@@ -92,29 +92,6 @@ export default dotize;
 /* Reusable Inlineable Helpers                                                */
 /* -------------------------------------------------------------------------- */
 
-function emitSyntaxError( reason : string, raw : String ) : never;
-function emitSyntaxError( reason : string, raw : string ) : never;
-function emitSyntaxError( reason : string, raw : any ) : never {
-	throw new SyntaxError( `${ reason } in property path: ${ raw }` );
-}
-
-function hasLeadingDot( str : String ) : boolean;
-function hasLeadingDot( str : string ) : boolean;
-function hasLeadingDot( str : any ) : boolean {
-	let i = 0;
-	const len = str.length;
-	while( i < len && str.charCodeAt( i ) <= 32 ) { i++ }
-	return i < len && str.charCodeAt( i ) === 46;
-}
-
-function hasTrailingDot( str : String ) : boolean;
-function hasTrailingDot( str : string ) : boolean;
-function hasTrailingDot( str : any ) : boolean  {
-	let i = str.length - 1;
-	while( i >= 0 && str.charCodeAt( i ) <= 32 ) { i-- }
-	return i >= 0 && str.charCodeAt( i ) === 46;
-}
-
 function appendCanonical( current : string, label : string ) : string {
 	return current.length > 0 ? `${ current }.${ label }` : label;
 }
@@ -157,29 +134,61 @@ function emitSegment(
 	);
 }
 
+function emitSyntaxError( reason : string, raw : String ) : never;
+function emitSyntaxError( reason : string, raw : string ) : never;
+function emitSyntaxError( reason : string, raw : any ) : never {
+	throw new SyntaxError( `${ reason } in property path: ${ raw }` );
+}
+
+function formatQuotedLabel( key : string, quoteChar : string ) : string {
+	if( isQuotedString( key ) || isBracketedString( key ) ) { return key }
+	return needsQuoting( key ) ? `${ quoteChar }${ key }${ quoteChar }` : key;
+}
+
+function formatSymbolLabel( sym : symbol ) : string {
+	const globalKey = Symbol.keyFor( sym );
+	return globalKey !== undefined
+		? `SymbolFor(${ globalKey })`
+		: `Symbol(${ sym.description ?? '' })`;
+}
+
+function hasLeadingDot( str : String ) : boolean;
+function hasLeadingDot( str : string ) : boolean;
+function hasLeadingDot( str : any ) : boolean {
+	let i = 0;
+	const len = str.length;
+	while( i < len && str.charCodeAt( i ) <= 32 ) { i++ }
+	return i < len && str.charCodeAt( i ) === 46;
+}
+
+function hasTrailingDot( str : String ) : boolean;
+function hasTrailingDot( str : string ) : boolean;
+function hasTrailingDot( str : any ) : boolean  {
+	let i = str.length - 1;
+	while( i >= 0 && str.charCodeAt( i ) <= 32 ) { i-- }
+	return i >= 0 && str.charCodeAt( i ) === 46;
+}
+
+function isBracketedString( str : string ) : boolean {
+	return str.length >= 2 && str[ 0 ] === '[' && str[ str.length - 1 ] === ']';
+}
+
 function isIntegerKey( str : string ) : boolean {
 	const len = str.length;
 	if( len === 0 ) { return false }
 	let i = 0;
 	if( str.charCodeAt( 0 ) === 45 ) {
-		if( len === 1 ) { return false }
+		if( len === 1 || str.charCodeAt( 1 ) === 48 ) { return false }
 		i = 1;
 	}
-	if( len - i === 1 ) {
-		const c = str.charCodeAt( i );
-		return c >= 48 && c <= 57;
-	}
-	const first = str.charCodeAt( i );
-	if( first < 49 || first > 57 ) { return false }
+	let c = str.charCodeAt( i );
+	if( len - i === 1 ) { return c >= 48 && c <= 57 }
+	if( c < 49 || c > 57 ) { return false }
 	for( i++; i < len; i++ ) {
-		const c = str.charCodeAt( i );
-		if( c < 48 || c > 57 ) { return false }
+		c = str.charCodeAt( i );
+		if ( c < 48 || c > 57 ) { return false }
 	}
-	return true;
-}
-
-function isBracketedString( str : string ) : boolean {
-	return str.length >= 2 && str[ 0 ] === '[' && str[ str.length - 1 ] === ']';
+	return Number.isSafeInteger( +str );
 }
 
 function isQuotedString( str : string ) : boolean {
@@ -196,69 +205,6 @@ function needsQuoting( key : string ) : boolean {
 		}
 	}
 	return key.length === 0;
-}
-
-function formatQuotedLabel( key : string, quoteChar : string ) : string {
-	if( isQuotedString( key ) || isBracketedString( key ) ) { return key }
-	return needsQuoting( key ) ? `${ quoteChar }${ key }${ quoteChar }` : key;
-}
-
-function formatSymbolLabel( sym : symbol ) : string {
-	const globalKey = Symbol.keyFor( sym );
-	return globalKey !== undefined
-		? `SymbolFor(${ globalKey })`
-		: `Symbol(${ sym.description ?? '' })`;
-}
-
-function tryParseSymbolExpr( expr : string ) : {
-	sym : symbol;
-	label : string
-} {
-	if( expr.charCodeAt( 0 ) === 83 && expr.endsWith( ')' ) ) {
-		if( expr.startsWith( 'SymbolFor(' ) ) {
-			const desc = expr.slice( 10, -1 );
-			return {
-				sym: Symbol.for( desc ),
-				label: `SymbolFor(${ desc })`
-			};
-		}
-		if( expr.startsWith( 'Symbol(' ) ) {
-			const desc = expr.slice( 7, -1 );
-			return {
-				sym: Symbol( desc || undefined ),
-				label: `Symbol(${ desc })`
-			};
-		}
-	}
-	return null;
-}
-
-/**
- * Fast-path check for already-canonical plain dot paths (`a.b.c`) with no brackets,
- * quotes, whitespace, leading/trailing/double dots, or `Symbol(...)` expressions.
- */
-function tryFastPlainPath( raw : string ) : DotizedPathInfo<string> {
-	const len = raw.length;
-	if( raw.charCodeAt( 0 ) === 46 || raw.charCodeAt( len - 1 ) === 46 ) {
-		return null;
-	}
-	let prevDot = true;
-	for( let i = 0; i < len; i++ ) {
-		const c = raw.charCodeAt( i );
-		if( c <= 32 || ( CHAR_FLAGS[ c ] & PLAIN_DISALLOWED ) !== 0 ) {
-			return null;
-		}
-		if( c !== 46 ) {
-			prevDot = false;
-			continue;
-		}
-		if( prevDot ) { return null }
-		prevDot = true;
-	}
-	return {
-		tokens: raw.split( '.' ),
-		value: raw
-	};
 }
 
 function parsePathString(
@@ -381,6 +327,57 @@ function parsePathString(
 		i = end;
 	}
 	return { tokens, value: canonicalValue };
+}
+
+/**
+ * Fast-path check for already-canonical plain dot paths (`a.b.c`) with no brackets,
+ * quotes, whitespace, leading/trailing/double dots, or `Symbol(...)` expressions.
+ */
+function tryFastPlainPath( raw : string ) : DotizedPathInfo<string> {
+	const len = raw.length;
+	if( raw.charCodeAt( 0 ) === 46 || raw.charCodeAt( len - 1 ) === 46 ) {
+		return null;
+	}
+	let prevDot = true;
+	for( let i = 0; i < len; i++ ) {
+		const c = raw.charCodeAt( i );
+		if( c <= 32 || ( CHAR_FLAGS[ c ] & PLAIN_DISALLOWED ) !== 0 ) {
+			return null;
+		}
+		if( c !== 46 ) {
+			prevDot = false;
+			continue;
+		}
+		if( prevDot ) { return null }
+		prevDot = true;
+	}
+	return {
+		tokens: raw.split( '.' ),
+		value: raw
+	};
+}
+
+function tryParseSymbolExpr( expr : string ) : {
+	sym : symbol;
+	label : string
+} {
+	if( expr.charCodeAt( 0 ) === 83 && expr.endsWith( ')' ) ) {
+		if( expr.startsWith( 'SymbolFor(' ) ) {
+			const desc = expr.slice( 10, -1 );
+			return {
+				sym: Symbol.for( desc ),
+				label: `SymbolFor(${ desc })`
+			};
+		}
+		if( expr.startsWith( 'Symbol(' ) ) {
+			const desc = expr.slice( 7, -1 );
+			return {
+				sym: Symbol( desc || undefined ),
+				label: `Symbol(${ desc })`
+			};
+		}
+	}
+	return null;
 }
 
 const PLAIN_DISALLOWED = 0b01;
