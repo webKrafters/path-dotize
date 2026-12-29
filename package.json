@@ -1,6 +1,6 @@
 {
   "alias": "path-dotize.js",
-  "author": "Stephen Isienyi <stephen.isienyi@webkrafting.com>",
+  "author": "Stephen Isienyi <stephen.isienyi@webkrafters.tech>",
   "bugs": {
     "url": "https://github.com/webKrafters/path-dotize.js/issues"
   },
@@ -54,5 +54,5 @@
     "test:watch": "jest --updateSnapshot --watchAll"
   },
   "types": "dist/index.d.ts",
-  "version": "0.2.1"
+  "version": "0.2.2"
 }
